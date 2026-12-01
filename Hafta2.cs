@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 interface IAyarlanabilir
 {
-    void Ayarla();
+    void Ayarla(int value);
 }
 
 abstract class Cihaz
@@ -40,56 +40,36 @@ abstract class Cihaz
 
 class Lamba : Cihaz , IAyarlanabilir
 {
-    private int _parlaklik;
-    public int Parlaklik 
-    {
-        get;
-        set
-        {
-            if (1 <= _parlaklik && _parlaklik <= 100)
-            {
-                _parlaklik = value;
-            }
-            else
-            {
-                throw new Exception("Parlaklik degeri 1-100 arasinda olmalidir!");
-            }
-
-        } 
-    }
+    public int Parlaklik { get; set; }
     public Lamba(string kimlik, string ad) : base(kimlik, ad)
     {
         Parlaklik = 50;
         AcikMi = false;
     }
-    // 
+    
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
-        Console.WriteLine($"Cihaz Turu: Lamba");
+        Console.WriteLine("Cihaz Turu: Lamba");
+        Console.WriteLine($"Parlaklik Degeri: %{Parlaklik}");
+    }
+
+    public void Ayarla(int value)
+    {
+        if (1 <= value && value <= 100)
+        {
+            Parlaklik = value;
+        }
+        else
+        {
+            throw new Exception("Parlaklik degeri 1-100 arasinda olmalidir!");
+        }
     }
 }
 
 class Klima : Cihaz , IAyarlanabilir
 {
-    private double _hedefSicaklik;
-
-    public double HedefSicaklik 
-    { 
-        get;
-        set
-        {
-            if (16 <= _hedefSicaklik && _hedefSicaklik <= 24)
-            {
-                _hedefSicaklik = value;
-            }
-            else
-            {
-                throw new Exception("Sicaklik 16 - 24 derece arasinda olmalidir");
-            }
-
-        }
-    }
+    public double HedefSicaklik { get; set; }
 
     public Klima(string kimlik, string ad) : base(kimlik, ad)
     {
@@ -100,8 +80,22 @@ class Klima : Cihaz , IAyarlanabilir
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
-        Console.WriteLine($"Cihaz Turu: Klima");
+        Console.WriteLine("Cihaz Turu: Klima");
+        Console.WriteLine($"Parlaklik Degeri: {HedefSicaklik}°C");
     }
+
+    public void Ayarla(int value)
+    {
+        if (16 <= value && value <= 24)
+        {
+            HedefSicaklik = value;
+        }
+        else
+        {
+            throw new Exception("Sicaklik 16 - 24 derece arasinda olmalidir");
+        }
+    }
+
 }
 
 class GuvenlikSistemi : Cihaz
@@ -114,7 +108,7 @@ class GuvenlikSistemi : Cihaz
     public override void BilgileriGoster()
     {
         base.BilgileriGoster();
-        Console.WriteLine($"Cihaz Turu: Guvenlik Sistemi");
+        Console.WriteLine("Cihaz Turu: Guvenlik Sistemi");
     }
 }
 
@@ -124,14 +118,14 @@ namespace MyNamespace
     {
         static void Main(string[] args)
         {
+            List<Cihaz> cihazlar = new List<Cihaz>()
+            {
+                new Lamba("C01", "Salon Lambasi"),
+                new Klima("C02", "Oturma Odasi Klimasi"),
+                new GuvenlikSistemi("C03", "Giris Kapi Alarmi"),
+            };
 
-            Lamba l1 = new Lamba("C01", "Salon Lambasi");
-            Klima k1 = new Klima("C02", "Oturma Odasi Klimasi");
-            GuvenlikSistemi g1 = new GuvenlikSistemi("C03", "Giris Kapi Alarmi");
-            
             int secim;
-
-            // Liste isini coz
 
             do
             {
@@ -175,8 +169,6 @@ namespace MyNamespace
                         break;
                     case 2:
 
-                        // Cihaz Turu kısmını degistir
-
                         Console.Write("Eklenecek Cihaz Kimligi: ");
                         string tempKimlik = Console.ReadLine();
 
@@ -189,16 +181,35 @@ namespace MyNamespace
                         Console.Write("Eklenecek Cihaz Adi: ");
                         string tempAd = Console.ReadLine();
 
-                        Console.WriteLine("Cihaz Turu Seciniz (0- Lamba, 1- Klima, 2- GuvenlikSistemi): ");
-                        string turGiris = Console.ReadLine();
+                        int turGiris;
 
-                        if (!Enum.TryParse(turGiris, true, out CihazTuru tempTur) || !Enum.IsDefined(typeof(CihazTuru), tempTur))
+                        do
                         {
-                            Console.WriteLine("HATA: Gecersiz cihaz turu girdiniz!");
-                            break;
+                            Console.WriteLine("Cihaz Turu Numarasi Seciniz : \n0- Lamba \n1- Klima \n2- GuvenlikSistemi");
+                            if (int.TryParse(Console.ReadLine(), out turGiris) && (turGiris >= 0 && turGiris <= 2))
+                            {
+                                break;
+                            }
+                            Console.WriteLine("HATA: Lutfen 0, 1 veya 2 giriniz!");
+
+                        } while (turGiris != 0 && turGiris != 1 && turGiris != 2);
+
+                        if (turGiris == 0)
+                        {
+                            Lamba tempLamba = new Lamba(tempKimlik, tempAd);
+                            cihazlar.Add(tempLamba);
+                        }
+                        else if (turGiris == 1)
+                        {
+                            Klima tempKlima = new Klima(tempKimlik, tempAd);
+                            cihazlar.Add(tempKlima);
+                        }
+                        else if (turGiris == 2)
+                        {
+                            GuvenlikSistemi tempGuvenlik = new GuvenlikSistemi(tempKimlik, tempAd);
+                            cihazlar.Add(tempGuvenlik);
                         }
 
-                        cihazlar.Add(new Cihaz(tempKimlik, tempAd, tempTur));
                         Console.WriteLine("Cihaz basariyla eklendi.");
                         break;
 
@@ -235,10 +246,47 @@ namespace MyNamespace
                         break;
 
                     case 5:
-                        // Cihaz Ayarla kısmını düzenle
-                        CihazAyarla(tempCihaz);
+                        Console.Write("Acilacak cihaz kimligini giriniz: ");
+                        string ayarlanacakKimlik = Console.ReadLine();
 
-                        Console.WriteLine("");
+                        Cihaz tempCihaz = CihazBul(cihazlar, ayarlanacakKimlik);
+
+                        if (tempCihaz == null)
+                        {
+                            throw new Exception("Cihaz bulunamadı!");
+                        }
+
+                        if (!(tempCihaz is IAyarlanabilir ayarlanabilirCihaz))
+                        {
+                            throw new Exception("Guvenlik sistemleri ayarlanamaz!");
+                        }
+
+                        if (!tempCihaz.AcikMi)
+                        {
+                            Console.WriteLine("Kapali cihaz ayarlanamaz!");
+                            break;
+                        }
+
+                        if (tempCihaz is Lamba)
+                            Console.Write("Yeni parlaklik degeri (1-100): ");
+                        else if (tempCihaz is Klima)
+                            Console.Write("Yeni hedef sicaklik (16-30 °C): ");
+
+                        if (!int.TryParse(Console.ReadLine(), out int yeniDeger))
+                        {
+                            Console.WriteLine("Gecerli bir sayi giriniz! Mevcut ayar korundu.");
+                            break;
+                        }
+
+                        try
+                        {
+                            ayarlanabilirCihaz.Ayarla(yeniDeger);
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"{ex.Message} Mevcut ayar korundu.");
+                        }
+
                         break;
                     case 0:
                         Console.WriteLine("Sistem Kapaniyor!");
@@ -250,20 +298,19 @@ namespace MyNamespace
             }
             while (secim != 0);
 
-            static Cihaz CihazBul(List<Cihaz> cihazlar, string kimlik)
-            {
-                foreach (var cihaz in cihazlar)
-                {
-                    if (cihaz.Kimlik == kimlik)
-                    {
-                        return cihaz;
-                    }
-                }
-                return null;
-            }
-
         }
 
+        static Cihaz CihazBul(List<Cihaz> cihazlar, string kimlik)
+        {
+            foreach (var cihaz in cihazlar)
+            {
+                if (cihaz.Kimlik == kimlik)
+                {
+                    return cihaz;
+                }
+            }
+            return null;
+        }
     }
 
 }
