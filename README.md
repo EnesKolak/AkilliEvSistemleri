@@ -28,3 +28,50 @@ Doğrudan somut bir sınıfa bağlı olmak sıkı bağımlılık oluşturur. İl
 - **Liskov Substitution Principle (Liskov Yerine Geçme Prensibi):** `Lamba`, `Klima` ve `GuvenlikSistemi` alt sınıfları, temel `Cihaz` sınıfının yerine sorunsuz şekilde kullanılabilir ve `List<Cihaz>` içinde ortak olarak yönetilebilir.
 - **Interface Segregation Principle (Arayüz Ayrımı Prensibi):** Ayarlanabilme özelliği `IAyarlanabilir` arayüzü ile ayrılmıştır. Böylece ayarlanamayan `GuvenlikSistemi` sınıfı gereksiz yere `Ayarla()` metodunu uygulamaya zorlanmaz.
 - **Dependency Inversion Principle (Bağımlılıkların Tersine Çevrilmesi Prensibi):** Üst seviye `CihazYoneticisi` sınıfı, alt seviye somut `KonsolBildirimServisi` sınıfına değil, soyut `IBildirimServisi` arayüzüne bağımlıdır.
+
+# Akıllı Ev Yönetim Sistemi
+
+## Projenin Amacı
+Bu proje, C# programlama dili ile geliştirilmiş konsol tabanlı bir **Akıllı Ev Yönetim Sistemi** uygulamasıdır. Evdeki farklı türdeki akıllı cihazların merkezi olarak yönetilmesini, durumlarının ve ayarlarının kontrol edilmesini, otomasyon senaryolarının çalıştırılmasını ve yapılan işlemlerin kalıcı olarak bir metin dosyasında (`islem_gecmisi.txt`) tutulmasını amaçlar.
+
+## Temel Özellikler
+- **Cihaz Yönetimi:** Başlangıçta tanımlı cihazlarla (`Salon Lambasi`, `Oturma Odasi Klimasi`, `Giris Kapi Alarmi`) gelir; çalışma sırasında yeni `Lamba`, `Klima` veya `GuvenlikSistemi` eklenebilir ve tüm cihazlar listelenebilir.
+- **Durum Kontrolü:** Cihaz kimliği (`C01`, `C02` vb.) üzerinden cihaz açma ve kapatma işlemleri yapılabilir.
+- **Cihaz Ayarlama:** Açık durumdaki ayarlanabilir cihazlarda lamba parlaklığı (`1–100`) ve klima hedef sıcaklığı (`16–30 °C`) güncellenebilir.
+- **Otomasyon Senaryoları:**
+  - *Evden Çıkış Senaryosu:* Güvenlik sistemi dışındaki açık cihazları kapatır, güvenlik sistemlerini devreye alır.
+  - *Gece Senaryosu:* Açık klimaları kapatır, lambaları ve güvenlik sistemlerini açar.
+- **Kalıcı İşlem Geçmişi:** Cihaz ekleme, açma, kapatma, ayarlama ve senaryo çalıştırma işlemleri tarih-saat damgasıyla `islem_gecmisi.txt` dosyasının sonuna eklenir. Program yeniden başlatıldığında eski kayıtlar korunur ve menüden görüntülenebilir.
+- **Hata Yönetimi:** Olmayan cihaz kimliği, aynı kimliğin tekrar eklenmesi, geçersiz aralık değerleri, kapalı veya ayarlanamayan cihazı ayarlama, sayı yerine farklı değer girilmesi ve dosya henüz yokken geçmiş görüntüleme durumlarında program çökmeden çalışmaya devam eder.
+
+## Kullanılan OOP Kavramları
+- **Soyutlama (Abstraction):** `Cihaz` sınıfı `abstract` olarak tanımlanarak tüm cihazlar için ortak bir şablon oluşturulmuştur. Ayrıca `IAyarlanabilir`, `IBildirimServisi` ve `ISenaryo` arayüzleri ile ortak davranışlar soyutlanmıştır.
+- **Kalıtım (Inheritance):** `Lamba`, `Klima` ve `GuvenlikSistemi` sınıfları ortak özellik ve metotları (`Kimlik`, `Ad`, `AcikMi`, `Ac()`, `Kapat()`) `Cihaz` taban sınıfından miras alır.
+- **Çok Biçimlilik (Polymorphism):** `BilgileriGoster()` metodu `Cihaz` sınıfında `virtual`, alt sınıflarda `override` edilerek her cihazın kendi bilgilerini yazdırması sağlanmıştır. Ayrıca cihazlar `List<Cihaz>`, senaryolar ise `List<ISenaryo>` koleksiyonları üzerinden tek tip olarak yönetilir.
+- **Kapsülleme (Encapsulation):** `CihazYoneticisi` içindeki listeler ve servisler (`_cihazlar`, `_senaryolar`, `_bildirimServisi`, `_kayitServisi`) ile `DosyaKayitServisi` içindeki `_dosyaYolu` alanı `private` tanımlanmıştır. `Ayarla()` metotlarında geçersiz değer girişleri kontrol altına alınmıştır.
+
+## Kullanılan SOLID Prensipleri
+- **Tek Sorumluluk Prensibi (SRP):** Her sınıf tek bir görev üstlenir. Cihaz sınıfları kendi durum ve kurallarını yönetir, `KonsolBildirimServisi` konsola bildirim yazar, `DosyaKayitServisi` yalnızca dosya kayıt/okuma işlemlerinden sorumludur, senaryo sınıfları ise yalnızca ilgili otomasyonu uygular.
+- **Açık/Kapalı Prensibi (OCP):** Mevcut yapıyı bozmadan `Cihaz` sınıfından türeterek yeni cihaz türleri, `ISenaryo` arayüzünü uygulayarak yeni senaryolar veya `IBildirimServisi` ile yeni bildirim kanalları sisteme eklenebilir.
+- **Liskov'un Yerine Geçme Prensibi (LSP):** `Lamba`, `Klima` ve `GuvenlikSistemi` nesneleri, taban sınıf olan `Cihaz` tipinin kullanıldığı her yerde (`List<Cihaz>`, `Ac()`, `Kapat()`, `BilgileriGoster()`) sorunsuz şekilde yerine geçebilir.
+- **Arayüz Ayrımı Prensibi (ISP):** Ayarlama davranışı ayrı bir `IAyarlanabilir` arayüzüne bölünmüştür. Böylece `GuvenlikSistemi` desteklemediği bir `Ayarla()` metodunu uygulamak zorunda bırakılmaz.
+- **Bağımlılıkların Tersine Çevrilmesi Prensibi (DIP):** `CihazYoneticisi`, somut bildirim ve senaryo sınıfları yerine `IBildirimServisi` ve `ISenaryo` arayüzlerine bağımlıdır; bildirim servisi yapıcı metot (Constructor Injection) aracılığıyla dışarıdan verilir.
+
+## Programın Çalıştırılması
+
+### Gereksinimler
+- .NET SDK (.NET 6.0 veya üzeri)
+
+### IDE Üzerinden Çalıştırma
+1. Proje klasörünü **Visual Studio** veya **Visual Studio Code** ile açın.
+2. Projeyi derleyip çalıştırın (`F5` veya `dotnet run`).
+3. Açılan konsol menüsünden `1–7` arası numaraları girerek işlemleri gerçekleştirebilir, `0` ile çıkış yapabilirsiniz.
+4. İlk kayıt oluşturan işlemden sonra `islem_gecmisi.txt` dosyası uygulamanın çalıştığı dizinde otomatik olarak oluşturulur.
+
+### Program Çıktıları
+
+<img width="697" height="164" alt="Ekran görüntüsü 2026-12-15 231804" src="https://github.com/user-attachments/assets/63a9ac41-ac6d-43ae-8451-0974efb9e96e" />
+<img width="820" height="924" alt="Ekran görüntüsü 2026-12-15 231604" src="https://github.com/user-attachments/assets/0764ca53-1bc6-4fd6-a3d0-72aa4e9cb41d" />
+<img width="642" height="916" alt="Ekran görüntüsü 2026-12-15 231551" src="https://github.com/user-attachments/assets/3b373080-6962-4ed2-a5bd-def6e3c3ae3e" />
+<img width="624" height="778" alt="Ekran görüntüsü 2026-12-15 231537" src="https://github.com/user-attachments/assets/56b6b9ef-babf-4038-8f3f-5e0f9b5e8272" />
+<img width="771" height="767" alt="Ekran görüntüsü 2026-12-15 231522" src="https://github.com/user-attachments/assets/b7640cbb-3b9b-4bcc-9e05-87ffeff7cb49" />
