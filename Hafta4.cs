@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 interface IAyarlanabilir
 {
@@ -76,14 +77,67 @@ class KonsolBildirimServisi : IBildirimServisi
     }
 }
 
+class DosyaKayitServisi
+{
+    private readonly string _dosyaYolu;
+
+    public DosyaKayitServisi(string dosyaYolu = "islem_gecmisi.txt")
+    {
+        _dosyaYolu = dosyaYolu;
+    }
+
+    public void KayitEkle(string mesaj)
+    {
+        try
+        {
+            string zaman = DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss");
+            string satir = $"[{zaman}] {mesaj}{Environment.NewLine}";
+            File.AppendAllText(_dosyaYolu, satir);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Dosyaya yazma hatasi: {ex.Message}");
+        }
+    }
+
+    public void GecmisiGoster()
+    {
+        try
+        {
+            if (!File.Exists(_dosyaYolu))
+            {
+                Console.WriteLine("Henuz kaydedilmis bir islem gecmisi bulunmuyor.");
+                return;
+            }
+
+            string icerik = File.ReadAllText(_dosyaYolu);
+
+            if (string.IsNullOrWhiteSpace(icerik))
+            {
+                Console.WriteLine("Islem gecmisi bos.");
+                return;
+            }
+
+            Console.WriteLine("----- Islem Gecmisi -----");
+            Console.WriteLine(icerik);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Dosya okuma hatasi: {ex.Message}");
+        }
+    }
+}
+
 class CihazYoneticisi
 {
     private List<Cihaz> _cihazlar;
     private IBildirimServisi _bildirimServisi;
     private List<ISenaryo> _senaryolar;
-    public CihazYoneticisi(IBildirimServisi bildirimServisi)
+    private DosyaKayitServisi _kayitServisi;
+    public CihazYoneticisi(IBildirimServisi bildirimServisi, DosyaKayitServisi kayitServisi)
     {
         _bildirimServisi = bildirimServisi;
+        _kayitServisi = kayitServisi;
         _cihazlar = new List<Cihaz>()
         {
             new Lamba("C01", "Salon Lambasi"),
@@ -96,6 +150,18 @@ class CihazYoneticisi
             new EvdenCikisSenaryosu(),
             new GeceSenaryosu()
         };
+
+    }
+
+    private void BildirVeKaydet(string mesaj)
+    {
+        _bildirimServisi.BildirimGonder(mesaj);
+        _kayitServisi.KayitEkle(mesaj);
+    }
+
+    public void IslemGecmisiniGoster()
+    {
+        _kayitServisi.GecmisiGoster();
     }
 
     public void CihazAyarla()
@@ -139,9 +205,9 @@ class CihazYoneticisi
             ayarlanabilirCihaz.Ayarla(yeniDeger);
 
             if (tempCihaz is Lamba)
-                _bildirimServisi.BildirimGonder($"{tempCihaz.Ad} %{yeniDeger} parlakliga ayarlandi.");
+                BildirVeKaydet($"{tempCihaz.Ad} %{yeniDeger} parlakliga ayarlandi.");
             else if (tempCihaz is Klima)
-                _bildirimServisi.BildirimGonder($"{tempCihaz.Ad} {yeniDeger} dereceye ayarlandi.");
+                BildirVeKaydet($"{tempCihaz.Ad} {yeniDeger} dereceye ayarlandi.");
         }
         catch (Exception ex)
         {
@@ -162,7 +228,7 @@ class CihazYoneticisi
         else
         {
             kapatilacakCihaz.Kapat();
-            _bildirimServisi.BildirimGonder($"{kapatilacakCihaz.Ad} kapatildi.");
+            BildirVeKaydet($"{kapatilacakCihaz.Ad} kapatildi.");
         }
     }
 
@@ -179,7 +245,7 @@ class CihazYoneticisi
         else
         {
             acilacakCihaz.Ac();
-            _bildirimServisi.BildirimGonder($"{acilacakCihaz.Ad} acildi.");
+            BildirVeKaydet($"{acilacakCihaz.Ad} acildi.");
         }
     }
 
@@ -199,34 +265,23 @@ class CihazYoneticisi
 
         int turGiris;
 
-        do
+        while (true)
         {
             Console.WriteLine("Cihaz Turu Numarasi Seciniz : \n0- Lamba \n1- Klima \n2- GuvenlikSistemi");
-            if (int.TryParse(Console.ReadLine(), out turGiris) && (turGiris >= 0 && turGiris <= 2))
+            if (int.TryParse(Console.ReadLine(), out turGiris) && turGiris >= 0 && turGiris <= 2)
             {
                 break;
             }
-            Console.WriteLine("HATA: Lutfen 0, 1 veya 2 giriniz!");
-
-        } while (turGiris != 0 && turGiris != 1 && turGiris != 2);
-
+            Console.WriteLine("Lutfen 0, 1 veya 2 giriniz!");
+        }
         if (turGiris == 0)
-        {
-            Lamba tempLamba = new Lamba(tempKimlik, tempAd);
-            _cihazlar.Add(tempLamba);
-        }
+            _cihazlar.Add(new Lamba(tempKimlik, tempAd));
         else if (turGiris == 1)
-        {
-            Klima tempKlima = new Klima(tempKimlik, tempAd);
-            _cihazlar.Add(tempKlima);
-        }
+            _cihazlar.Add(new Klima(tempKimlik, tempAd));
         else if (turGiris == 2)
-        {
-            GuvenlikSistemi tempGuvenlik = new GuvenlikSistemi(tempKimlik, tempAd);
-            _cihazlar.Add(tempGuvenlik);
-        }
+            _cihazlar.Add(new GuvenlikSistemi(tempKimlik, tempAd));
 
-        _bildirimServisi.BildirimGonder($"{tempAd} sisteme eklendi.");
+        BildirVeKaydet($"{tempAd} sisteme eklendi.");
     }
 
     public void CihazlariListele()
@@ -264,32 +319,21 @@ class CihazYoneticisi
     {
         Console.Write("Hangi senaryoyu calistirmak istiyorsunuz? :");
         int secim;
-        do
+
+        while (true)
         {
             Console.WriteLine("Senaryo seciniz : \n0- Evden Cikis Senaryosu \n1- Gece Senaryosu");
-            if (int.TryParse(Console.ReadLine(), out secim) && (secim >= 0 && secim <= 1))
+            if (int.TryParse(Console.ReadLine(), out secim) && secim >= 0 && secim <= 1)
             {
                 break;
             }
-            Console.WriteLine("HATA: Lutfen 0 veya 1 giriniz!");
-
-        } while (secim != 0 && secim != 1);
-
-        if (secim == 0)
-        {
-            ISenaryo secilenSenaryo = _senaryolar[0];
-            secilenSenaryo.Senaryo(_cihazlar);
-            _bildirimServisi.BildirimGonder($"Evden cikis senaryosu calistirildi.");
+            Console.WriteLine("Lutfen 0 veya 1 giriniz!");
         }
-        else if (secim == 1)
-        {
-            ISenaryo secilenSenaryo = _senaryolar[1];
-            secilenSenaryo.Senaryo(_cihazlar);
-            _bildirimServisi.BildirimGonder($"Gece senaryosu calistirildi.");
-        }
+        ISenaryo secilenSenaryo = _senaryolar[secim];
+        secilenSenaryo.Senaryo(_cihazlar);
 
-
-
+        string senaryoAdi = secim == 0 ? "Evden cikis senaryosu" : "Gece senaryosu";
+        BildirVeKaydet($"{senaryoAdi} calistirildi.");
     }
 }
 
@@ -404,8 +448,9 @@ namespace MyNamespace
     {
         static void Main(string[] args)
         {
+            DosyaKayitServisi kayitServisi = new DosyaKayitServisi();
             IBildirimServisi bildirimServisi = new KonsolBildirimServisi();
-            CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi);
+            CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi,kayitServisi);
 
             int secim;
 
@@ -419,6 +464,7 @@ namespace MyNamespace
                 Console.WriteLine("4- Cihaz Kapat");
                 Console.WriteLine("5- Cihaz Ayarla");
                 Console.WriteLine("6- Senaryo Calistir");
+                Console.WriteLine("7- Islem Gecmisini Goster");
                 Console.WriteLine("0- Cikis");
                 Console.Write("Seciminiz: ");
 
@@ -448,6 +494,9 @@ namespace MyNamespace
                         break;
                     case 6:
                         yonetici.SenaryoCalistir();
+                        break;
+                    case 7:
+                        yonetici.IslemGecmisiniGoster();
                         break;
                     case 0:
                         Console.WriteLine("Sistem Kapaniyor!");
