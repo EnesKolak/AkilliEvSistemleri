@@ -70,8 +70,17 @@ Bu proje, C# programlama dili ile geliştirilmiş konsol tabanlı bir **Akıllı
 
 ### Program Çıktıları
 
-<img width="697" height="164" alt="Ekran görüntüsü 2026-12-15 231804" src="https://github.com/user-attachments/assets/63a9ac41-ac6d-43ae-8451-0974efb9e96e" />
-<img width="820" height="924" alt="Ekran görüntüsü 2026-12-15 231604" src="https://github.com/user-attachments/assets/0764ca53-1bc6-4fd6-a3d0-72aa4e9cb41d" />
-<img width="642" height="916" alt="Ekran görüntüsü 2026-12-15 231551" src="https://github.com/user-attachments/assets/3b373080-6962-4ed2-a5bd-def6e3c3ae3e" />
-<img width="624" height="778" alt="Ekran görüntüsü 2026-12-15 231537" src="https://github.com/user-attachments/assets/56b6b9ef-babf-4038-8f3f-5e0f9b5e8272" />
-<img width="771" height="767" alt="Ekran görüntüsü 2026-12-15 231522" src="https://github.com/user-attachments/assets/b7640cbb-3b9b-4bcc-9e05-87ffeff7cb49" />
+<img width="771" height="767" alt="Ekran görüntüsü 2026-12-15 231522" src="https://github.com/user-attachments/assets/a961af39-cd3e-4537-91a9-c07507f0ceda" />
+
+
+<img width="624" height="778" alt="Ekran görüntüsü 2026-12-15 231537" src="https://github.com/user-attachments/assets/78ae9d57-cd87-498b-bafe-80718c30c9cf" />
+
+
+<img width="642" height="916" alt="Ekran görüntüsü 2026-12-15 231551" src="https://github.com/user-attachments/assets/9c8d22b5-33ea-42c8-8a48-c63ee948be74" />
+
+
+<img width="820" height="924" alt="Ekran görüntüsü 2026-12-15 231604" src="https://github.com/user-attachments/assets/b017f0b6-e0f4-40e8-8de3-f8b6a43b2687" />
+
+
+<img width="697" height="164" alt="Ekran görüntüsü 2026-12-15 231804" src="https://github.com/user-attachments/assets/b21db706-30b2-48f3-9a69-de0fefc530e2" />
+
